@@ -54,3 +54,33 @@ plt.title("Feature Importance")
 plt.xlabel("Feature")
 plt.ylabel("importances")
 plt.show()
+
+from xgboost import XGBClassifier
+
+xgb = XGBClassifier(random_state=42, use_label_encoder=False, eval_metric='mlogloss')
+
+param_grid_xgb = {
+    'max_depth': [3, 5, 7, 9, 15],
+    'learning_rate': [0.1, 0.01, 0.001],
+    'n_estimators': [50, 100, 200, 300]
+}
+
+grid_xgb = GridSearchCV(xgb, param_grid_xgb, cv=5, scoring='accuracy')
+grid_xgb.fit(X_train, y_train)
+
+best_xgb = grid_xgb.best_estimator_
+
+print("Best parameters:", grid_xgb.best_params_)
+print("Best accuracy:", grid_xgb.best_score_)
+
+# feature importance
+importances = best_xgb.feature_importances_
+features = X.columns
+
+plt.figure(figsize=(12,6))
+plt.bar(features, importances)
+plt.xticks(rotation=30, ha='right')
+plt.title("Feature Importance")
+plt.xlabel("Feature")
+plt.ylabel("importance")
+plt.show()
