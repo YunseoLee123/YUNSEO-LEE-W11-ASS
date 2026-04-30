@@ -18,4 +18,39 @@ wine = load_wine()
 
 ''' 코드 작성 바랍니다 '''
 
+X = pd.DataFrame(wine.data, columns=wine.feature_names)
+y = pd.Series(wine.target)
 
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+from sklearn.tree import DecisionTreeClassifier
+
+dt = DecisionTreeClassifier(random_state=42)
+
+param_grid_dt = {
+    'criterion': ['gini', 'entropy'],
+    'max_depth': [2,5],
+    'min_samples_split': [2,10],
+    'min_samples_leaf': [1, 2, 4]
+}
+
+grid_dt = GridSearchCV(dt, param_grid_dt, cv=5, scoring='accuracy')
+grid_dt.fit(X_train, y_train)
+
+best_dt = grid_dt.best_estimator_
+
+print("Best Hyper-parameter", grid_dt.best_params_)
+print("Best Score", grid_dt.best_score_)
+
+importances = best_dt.feature_importances_
+features = X.columns
+
+plt.figure(figsize=(12,6))
+plt.bar(features, importances)
+plt.xticks(rotation=30, ha='right')
+plt.title("Feature Importance")
+plt.xlabel("Feature")
+plt.ylabel("importances")
+plt.show()
